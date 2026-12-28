@@ -422,7 +422,7 @@ class LiveTsServer(val port: Int = 8080) {
                     while (running.get() && clientGeneration.get() == gen && readPos >= ringWritePos) {
                         try { ringLock.wait(250) } catch (_: InterruptedException) { break }
                     }
-                    if (!running.get() || clientGeneration.get() != gen) break
+                    if (!running.get() || clientGeneration.get() != gen) return@synchronized
 
                     // Detect ring overrun and jump forward by exact 188-byte packets
                     val maxLag = (RING_SIZE - (188 * 2048)).toLong()
