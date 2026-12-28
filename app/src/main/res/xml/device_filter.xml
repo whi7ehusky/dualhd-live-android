@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Hauppauge WinTV-dualHD ATSC (Model 01595) Bulk mode: 0x2040:0x826d -->
+    <usb-device vendor-id="8256" product-id="33389" />
+    <!-- Optional Isochronous fallback: 0x2040:0x026d -->
+    <usb-device vendor-id="8256" product-id="621" />
+</resources>
