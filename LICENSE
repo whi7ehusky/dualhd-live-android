@@ -1,0 +1,29 @@
+DualHD Live — License Notice
+Copyright (C) 2026 whi7ehusky (tpnntipline@gmail.com)
+
+SPDX-License-Identifier: GPL-3.0-or-later
+
+This project is free software distributed under the terms of the GNU General
+Public License, version 3 or (at your option) any later version (GPLv3).
+
+You may redistribute and/or modify this software under the terms of the GPLv3
+as published by the Free Software Foundation. The full official license text
+is available at:
+
+    https://www.gnu.org/licenses/gpl-3.0.txt
+
+NO WARRANTY & LIMITATION OF LIABILITY
+This program is distributed in the hope that it will be useful, but WITHOUT
+ANY WARRANTY — without even the implied warranty of MERCHANTABILITY or FITNESS
+FOR A PARTICULAR PURPOSE. The author accepts no responsibility or liability for
+any damage, malfunction, data loss, or mishap involving your Android device,
+USB adapter, antenna, or USB tuner.
+
+THIRD-PARTY FIRMWARE NOTICE
+The Silicon Labs tuner firmware file (dvb-tuner-si2157-a30-01.fw) is NOT part
+of this repository and is NOT covered by this license. Users must obtain their
+own copy independently if they wish to operate compatible tuner hardware.
+
+AI DEVELOPMENT DISCLOSURE
+This codebase was primarily AI-coded with whi7ehusky handling real-hardware
+testing, troubleshooting, and project direction.
