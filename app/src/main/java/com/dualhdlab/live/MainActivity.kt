@@ -42,6 +42,7 @@ import android.widget.HorizontalScrollView
 import android.widget.LinearLayout
 import android.widget.ScrollView
 import android.widget.TextView
+import android.widget.Toast
 import org.json.JSONObject
 import java.io.File
 import java.net.HttpURLConnection
@@ -150,7 +151,7 @@ object StreamHolder {
     @Volatile var onEasListener: ((EasAlert) -> Unit)? = null
     @Volatile var onEpgListener: ((Int) -> Unit)? = null
     @Volatile var onWarnListener: ((WarnStatus) -> Unit)? = null
-    var lastWarnStatus: WarnStatus = WarnStatus(0L, 0L, 0L, 0L, 0L, 0L, 0, false, "")
+    var lastWarnStatus: WarnStatus = WarnStatus(0L, 0L, 0L, 0L, 0L, 0, false, "")
     var activeTab: String = "TV"
     var warnRecordDesired: Boolean = false
     var selectedAlertKey: String? = null
@@ -770,12 +771,6 @@ class MainActivity : Activity() {
             setTextColor(Color.parseColor(theme.muted))
         }
         radioCard.addView(alertRadioStatusView)
-        radioCard.addView(space(8))
-        val radioBtns = row()
-        radioBtns.addView(makeButton("Tune PBS Now", theme.accent, theme.onAccent) {
-            tuneBestPbsStation(manual = true)
-        }, weight1())
-        radioCard.addView(radioBtns)
 
         // Experimental T1 / Developer Debug section (HIDDEN unless unlocked in Settings with code 9999)
         devDiagSection = LinearLayout(this).apply {
@@ -929,21 +924,21 @@ class MainActivity : Activity() {
         easTabContainer.addView(logCard)
         easTabContainer.addView(space(10))
 
-        // 4. Raw PID 0x0911 / 0x038F Diagnostics & .bin Recorder Card
+        // 4. Raw PID 0x0911 Diagnostics & .bin Recorder Card
         val warnCard = LinearLayout(this).apply {
             orientation = LinearLayout.VERTICAL
             background = cardDrawable(theme.card, theme.border, 12)
             setPadding(dp(12), dp(12), dp(12), dp(12))
         }
         warnCard.addView(TextView(this).apply {
-            text = "PID 0x0911 / 0x038F Monitor & Recorder"
+            text = "PID 0x0911 Monitor & Recorder"
             textSize = 13f
             typeface = Typeface.DEFAULT_BOLD
             setTextColor(Color.parseColor(theme.text))
         })
         warnCard.addView(space(4))
         warnStatusView = TextView(this).apply {
-            text = "0x0911: 0 pkts · 0x038F: 0 pkts · Saved: 0 B"
+            text = "0x0911: 0 pkts · Saved: 0 B"
             textSize = 11.5f
             typeface = Typeface.MONOSPACE
             setTextColor(Color.parseColor(theme.muted))
@@ -951,7 +946,7 @@ class MainActivity : Activity() {
         warnCard.addView(warnStatusView)
         warnCard.addView(space(6))
         warnPreviewView = TextView(this).apply {
-            text = "Waiting for PID 0x0911 / 0x038F frames…"
+            text = "Waiting for PID 0x0911 frames…"
             textSize = 11f
             typeface = Typeface.MONOSPACE
             setTextColor(Color.parseColor(theme.text))
@@ -967,7 +962,7 @@ class MainActivity : Activity() {
             StreamHolder.liveServer.setWarnRecording(next)
             StreamHolder.alertServer.setWarnRecording(next)
             renderWarnStatus(activeWarnServer().getWarnStatus())
-            setStatus(if (next) "Recording PID 0x0911 / 0x038F raw packets…" else "Stopped PID 911 recording.")
+            setStatus(if (next) "Recording PID 0x0911 raw packets…" else "Stopped PID 911 recording.")
         }
         warnSaveBtn = makeButton("Save .bin", theme.cardAlt, theme.text, bordered = true) { saveWarnBin() }
         warnBtns.addView(warnRecordBtn, weight1())
@@ -1120,7 +1115,7 @@ class MainActivity : Activity() {
                 "Source: ${tunerName(StreamHolder.selectedTuner)} · ${StreamHolder.lastStatsLine}\n"
             }
             warnStatusView.text = srcLine +
-                "0x0911: ${st.pid0911Packets} pkts · 0x038F: ${st.pid038fPackets} pkts\n" +
+                "0x0911: ${st.pid0911Packets} pkts\n" +
                 "Heartbeats: ${st.heartbeatCount} (last $hbTime) · CMAC: ${st.cmacCount}\n" +
                 "Last pkt: $seen · Saved buf: ${st.recordedBytes} B"
         }
@@ -1130,9 +1125,9 @@ class MainActivity : Activity() {
                 StreamHolder.isAlertTuning -> "Tuning ${tunerName(StreamHolder.alertTunerIndex)} → ${StreamHolder.alertLabel}…"
                 StreamHolder.alertLocked -> "${tunerName(StreamHolder.alertTunerIndex)}: ${StreamHolder.alertLabel}\n${StreamHolder.alertRfLine} · ${StreamHolder.lastAlertStatsLine}"
                 StreamHolder.isTuning -> "Tuning ${StreamHolder.activeLabel}…"
-                StreamHolder.activeLocked && isPbsLabel(StreamHolder.activeLabel) -> "Monitoring PBS WARN on ${StreamHolder.activeLabel} · VLC optional · Awareness only (not for life/property safety)."
-                StreamHolder.activeLocked -> "Tuned to ${StreamHolder.activeLabel}. Tune a PBS channel (e.g. WKOP 15 / WETP 2) to monitor live WARN alerts."
-                else -> "USB ready — tune a PBS channel on T0 (or tap Tune PBS Now) to watch live WARN alerts."
+                StreamHolder.activeLocked && (isPbsLabel(StreamHolder.activeLabel) || st.pid0911Packets > 0L) -> "Monitoring WARN (PID 0x0911) on ${StreamHolder.activeLabel} · VLC optional · Awareness only (not for life/property safety)."
+                StreamHolder.activeLocked -> "Tuned to ${StreamHolder.activeLabel} — listening automatically for PID 0x0911 WARN alerts."
+                else -> "USB ready — tune any local PBS channel on T0 to listen for PID 0x0911 WARN alerts."
             }
             alertRadioStatusView.text = tuningLine
         }
@@ -1140,7 +1135,7 @@ class MainActivity : Activity() {
             warnPreviewView.text = if (st.recentText.isNotBlank()) {
                 st.recentText
             } else {
-                "Waiting for PID 0x0911 or 0x038F packets. Tune a PBS station (WKOP 15 / WETP 2) to check for live WARN heartbeats."
+                "Listening automatically on whichever channel is tuned for PID 0x0911 packets (carried by most local PBS stations)."
             }
         }
         if (::warnRecordBtn.isInitialized) {
@@ -2454,24 +2449,80 @@ class MainActivity : Activity() {
     }
 
     private fun showWelcomeFirmwareDialog() {
-        val msg = "Welcome to DualHD Live v1.0.0!\n\n" +
-            "IMPORTANT — FIRMWARE REQUIRED (NOT INCLUDED)\n" +
-            "This app requires the tuner firmware file dvb-tuner-si2157-a30-01.fw (11,645 bytes) to talk to the Hauppauge WinTV-dualHD ATSC USB stick. " +
-            "It is NOT bundled with this app or GitHub repo for licensing reasons. Please obtain your own copy (for example from a Linux system's /lib/firmware folder or your vendor driver package) and load it once using the button below.\n\n" +
-            "EASY QUICK START\n" +
-            "1. Connect your antenna to the Hauppauge WinTV-dualHD USB tuner, and plug it into your phone with a USB-C adapter.\n" +
-            "2. Tap \"Load Firmware\" below and select dvb-tuner-si2157-a30-01.fw.\n" +
-            "3. In East Tennessee? Type your ZIP code (like 37902) in the Tune box and tap Tune to load Knoxville channels. Outside East TN? Tap Manage → Scan Airwaves or Add Channel.\n" +
-            "4. Tap any channel to watch live TV (VLC recommended). Tune a PBS channel to watch live PBS WARN alerts on the EAS / WARN tab.\n\n" +
-            "Note: Tuner 1 (second tuner) is still experimental and hidden by default. Mostly AI-coded with whi7ehusky handling hardware testing & troubleshooting. Licensed under GPLv3 — no warranty."
-        val tv = TextView(this).apply {
-            text = msg
-            textSize = 12.5f
-            setTextColor(Color.parseColor(theme.text))
+        val bodyBox = LinearLayout(this).apply {
+            orientation = LinearLayout.VERTICAL
             setPadding(dp(18), dp(14), dp(18), dp(10))
+        }
+        val introTv = TextView(this).apply {
+            text = "Welcome to DualHD Live v1.0.0!\n\n" +
+                "IMPORTANT — FIRMWARE REQUIRED (NOT INCLUDED)\n" +
+                "This app requires the tuner firmware file below (11,645 bytes) to talk to the Hauppauge WinTV-dualHD ATSC USB stick. " +
+                "It is NOT bundled with this app or GitHub repo for licensing reasons. Obtain your own copy (for example from a Linux system's /lib/firmware folder or your vendor driver package) and load it once:"
+            textSize = sp(12.5f)
+            setTextColor(Color.parseColor(theme.text))
+            setTextIsSelectable(true)
             setLineSpacing(dp(2).toFloat(), 1.0f)
         }
-        val sv = ScrollView(this).apply { addView(tv) }
+        bodyBox.addView(introTv)
+        bodyBox.addView(space(10))
+
+        // Tappable firmware filename chip with Copy bubble button
+        val fwRow = row().apply {
+            background = cardDrawable(theme.cardAlt, theme.accent, 10, strokePx = dp(1))
+            setPadding(dp(10), dp(8), dp(8), dp(8))
+        }
+        val fwNameTv = TextView(this).apply {
+            text = FW_NAME
+            textSize = sp(11.5f)
+            typeface = Typeface.MONOSPACE
+            setTextColor(Color.parseColor(theme.accent))
+            isSingleLine = false
+        }
+        val copyBubble = TextView(this).apply {
+            text = "Copy"
+            textSize = sp(11f)
+            typeface = Typeface.DEFAULT_BOLD
+            setTextColor(Color.parseColor(theme.onAccent))
+            background = cardDrawable(theme.accent, theme.accent, 16)
+            setPadding(dp(10), dp(5), dp(10), dp(5))
+        }
+        val doCopyFwName = {
+            val cb = getSystemService(Context.CLIPBOARD_SERVICE) as ClipboardManager
+            cb.setPrimaryClip(ClipData.newPlainText("Firmware Filename", FW_NAME))
+            copyBubble.text = "Copied!"
+            Toast.makeText(this, "Copied $FW_NAME", Toast.LENGTH_SHORT).show()
+            copyBubble.postDelayed({ copyBubble.text = "Copy" }, 1800)
+        }
+        fwRow.setOnClickListener { doCopyFwName() }
+        fwNameTv.setOnClickListener { doCopyFwName() }
+        copyBubble.setOnClickListener { doCopyFwName() }
+        fwRow.addView(fwNameTv, LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f).apply {
+            setMargins(0, 0, dp(8), 0)
+        })
+        fwRow.addView(copyBubble, LinearLayout.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT))
+        bodyBox.addView(fwRow)
+        bodyBox.addView(TextView(this).apply {
+            text = "Tap the filename or Copy bubble above to copy it."
+            textSize = sp(10.5f)
+            setTextColor(Color.parseColor(theme.muted))
+            setPadding(dp(2), dp(4), 0, dp(10))
+        })
+
+        val stepsTv = TextView(this).apply {
+            text = "EASY QUICK START\n" +
+                "1. Connect your antenna to the Hauppauge WinTV-dualHD USB tuner, and plug it into your phone with a USB OTG adapter.\n" +
+                "2. Tap \"Load Firmware\" below and select $FW_NAME.\n" +
+                "3. In East Tennessee? Type your ZIP code (like 37902) in the Tune box and tap Tune to load Knoxville channels. Outside East TN? Tap Manage → Scan Airwaves or Add Channel.\n" +
+                "4. Tap any channel to watch live TV (VLC recommended). Open the EAS / WARN tab while tuned to a PBS station to watch live WARN alerts.\n\n" +
+                "Note: Tuner 1 (second tuner) is still experimental and hidden by default. Mostly AI-coded with whi7ehusky handling hardware testing & troubleshooting. Licensed under GPLv3 — no warranty."
+            textSize = sp(12.5f)
+            setTextColor(Color.parseColor(theme.text))
+            setTextIsSelectable(true)
+            setLineSpacing(dp(2).toFloat(), 1.0f)
+        }
+        bodyBox.addView(stepsTv)
+
+        val sv = ScrollView(this).apply { addView(bodyBox) }
         AlertDialog.Builder(this)
             .setTitle("Welcome & Firmware Notice")
             .setView(sv)

@@ -30,9 +30,9 @@ Hardware reference for developers exploring the **Hauppauge WinTV-dualHD ATSC (M
 
 ---
 
-## 2. PBS WARN Parsing (`PID 0x0911` & `0x038F`)
+## 2. PBS WARN Parsing (`PID 0x0911`)
 
-- On ATSC PBS stations (tested on `WKOP RF29` in Knoxville), PBS WARN packets arrive inside the regular `T0` MPEG-TS stream on **`PID 0x0911`** (and heartbeat/ancillary data on `0x038F`).
+- On ATSC PBS stations (tested on `WKOP RF29` in Knoxville), PBS WARN packets arrive inside the regular `T0` MPEG-TS stream on **`PID 0x0911`**.
 - Payload uses an **8-byte framing skip** followed by **176-byte XML** fragments carrying **CMAC 2.0** alert payloads.
 - App extracts valid XML alerts, increments heartbeat stats, logs FIPS codes to `UsAlertMapView`, and supports raw `.bin` capture export.
 

@@ -47,7 +47,7 @@ If you're brand new and gathering parts, here is everything required to use Dual
 - **East TN ZIP Quick-Load:** Typing any `377xx`, `378xx`, or `379xx` ZIP into the Tune box loads the Knoxville Market #65 station preset.
 
 ### Emergency Alerts (PBS WARN & Digital EAS)
-- **PBS WARN Monitor (Tuner 0):** Watches `PID 0x0911` and `0x038F` whenever you are tuned to a PBS station.
+- **PBS WARN Monitor (Tuner 0):** Automatically listens for `PID 0x0911` on whichever channel is tuned (carried by most local PBS stations).
 - **CMAC 2.0 XML Parser & Heartbeat Counter:** Decodes incoming CAP/CMAC alert payloads and tracks live link heartbeats.
 - **Offline US Alert Map:** Visualizes targeted FIPS/area codes on a built-in map view (`UsAlertMapView`).
 - **Raw PID 911 Recorder & Exporter:** Saves raw `.bin` captures for inspection or sharing.

@@ -207,7 +207,6 @@ private class PsiSectionAssembler {
 
 data class WarnStatus(
     val pid0911Packets: Long,
-    val pid038fPackets: Long,
     val heartbeatCount: Long,
     val lastHeartbeatMs: Long,
     val cmacCount: Long,
@@ -275,7 +274,7 @@ private object AtscMssDecoder {
  * - Discovers PAT + PMT + TVCT subchannels for in-app selection & /playlist.m3u
  * - Discovers MGT -> EIT-0..3 / ETT-0..3 for offline next-3 EPG schedule caching
  * - Monitors digital SCTE-18 EAS tables (PID 0x1FFB, table_id 0xD8) with CRC-32 check
- * - Monitors PBS WARN on BOTH PID 0x0911 (D2D manual hex 911) and 0x038F (dec 911) + raw .bin recorder
+ * - Monitors PBS WARN on PID 0x0911 (D2D manual hex 911) + raw .bin recorder
  */
 class TsPsiMonitor(
     private val onSubchannels: (List<SubchannelInfo>) -> Unit,
@@ -304,13 +303,12 @@ class TsPsiMonitor(
     private var epgDirty = false
     private val seenEasIds = HashSet<Int>()
 
-    // PBS WARN monitor (watches both 0x0911 D2D WARN and 0x038F decimal 911)
+    // PBS WARN monitor (PID 0x0911)
     @Volatile var recordWarnEnabled: Boolean = false
     private val warnLock = Any()
     private val warnRecBuf = ByteArray(188 * 2560) // ~481 KB raw TS packet cap
     private var warnRecLen = 0
     private var warn0911Count = 0L
-    private var warn038fCount = 0L
     private var warnHeartbeatCount = 0L
     private var warnLastHeartbeatMs = 0L
     private var warnCmacCount = 0L
@@ -341,7 +339,6 @@ class TsPsiMonitor(
     fun getWarnStatusSnapshot(): WarnStatus = synchronized(warnLock) {
         WarnStatus(
             pid0911Packets = warn0911Count,
-            pid038fPackets = warn038fCount,
             heartbeatCount = warnHeartbeatCount,
             lastHeartbeatMs = warnLastHeartbeatMs,
             cmacCount = warnCmacCount,
@@ -387,7 +384,7 @@ class TsPsiMonitor(
                 when {
                     pid == 0x0000 -> patAsm.pushPacket(data, p) { sec, slen -> parsePat(sec, slen) }
                     pid == 0x1FFB -> psipAsm.pushPacket(data, p) { sec, slen -> parsePsip(sec, slen) }
-                    pid == 0x0911 || pid == 0x038F -> inspectWarnPacket(data, p, pid)
+                    pid == 0x0911 -> inspectWarnPacket(data, p)
                     pmtToProg.containsKey(pid) -> {
                         val asm = pmtAsms.getOrPut(pid) { PsiSectionAssembler() }
                         asm.pushPacket(data, p) { sec, slen -> parsePmt(sec, slen, pid) }
@@ -418,12 +415,12 @@ class TsPsiMonitor(
         }
     }
 
-    private fun inspectWarnPacket(data: ByteArray, off: Int, pid: Int) {
+    private fun inspectWarnPacket(data: ByteArray, off: Int) {
         val nowMs = System.currentTimeMillis()
         var shouldNotify = false
         val pendingAlerts = ArrayList<EasAlert>()
         synchronized(warnLock) {
-            if (pid == 0x0911) warn0911Count++ else warn038fCount++
+            warn0911Count++
             warnLastSeenMs = nowMs
 
             if (recordWarnEnabled && warnRecLen + 188 <= warnRecBuf.size) {
@@ -1280,7 +1277,7 @@ class LiveTsServer(val port: Int = 8080) {
     fun getWarnRecordingBytes(): ByteArray = psiMonitor?.getWarnRecordingBytes() ?: ByteArray(0)
 
     fun getWarnStatus(): WarnStatus = psiMonitor?.getWarnStatusSnapshot()
-        ?: WarnStatus(0L, 0L, 0L, 0L, 0L, 0L, 0, false, "")
+        ?: WarnStatus(0L, 0L, 0L, 0L, 0L, 0, false, "")
 
     fun start(
         tuner: DualHdTuner,
