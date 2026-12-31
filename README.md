@@ -97,7 +97,7 @@ To keep the app clean and prevent kids or casual users from accidentally poking 
 - **ATSC 1.0 (8-VSB) only:** No QAM cable tuning, no analog FM/NOAA radio, and no analog audio SAME tone decoding.
 - **External player needed:** The app serves MPEG-TS locally and relies on an external player like **VLC** for video and AC-3 audio decoding.
 - **PBS WARN requires tuning a PBS channel:** Because T1 is not working yet, PBS WARN alerts are only monitored while T0 is actively tuned to a PBS station.
-- **Limited hardware testing:** The APK is universal (Android 8.0+, all CPUs & screen sizes), but real-world USB testing so far was done on a Hauppauge WinTV-dualHD **Model 01595** (`2040:826D` bulk mode) with a **Moto G Stylus 2025** (Android 15).
+- **Limited hardware testing:** The APK is universal (Android 8.0+, all CPUs & screen sizes), but real-world USB testing so far was done on a Hauppauge WinTV-dualHD **Model 01595** (`2040:826D` bulk mode) with a **Moto G Stylus 2025** (Android 15). Also a TCL 50XL NxtPaper 5G  (Android 15).
 - **Debug APK builds:** GitHub Actions produces unsigned debug APKs intended for sideloading/testing, not Play Store distribution.
 
 ---
