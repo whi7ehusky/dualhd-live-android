@@ -8,6 +8,22 @@ Watch free over-the-air ATSC 1.0 broadcast TV on your Android phone, foldable, o
 
 ---
 
+## Screenshots
+
+### Mobile Portrait Views
+<p align="center">
+  <img src="SCR/vertical1.png" width="240" alt="Portrait Screenshot 1">
+  <img src="SCR/vertical2.png" width="240" alt="Portrait Screenshot 2">
+  <img src="SCR/vertical3.png" width="240" alt="Portrait Screenshot 3">
+</p>
+
+### Tablet & Landscape Views
+<p align="center">
+  <img src="SCR/landscape1.png" width="480" alt="Landscape Screenshot 1">
+  <img src="SCR/landscape2.png" width="480" alt="Landscape Screenshot 2">
+</
+  p>
+
 ## What You Need (Requirements)
 
 If you're brand new and gathering parts, here is everything required to use DualHD Live:
