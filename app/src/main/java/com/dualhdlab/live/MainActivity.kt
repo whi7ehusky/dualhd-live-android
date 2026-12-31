@@ -2476,7 +2476,7 @@ class MainActivity : Activity() {
             textSize = sp(11.5f)
             typeface = Typeface.MONOSPACE
             setTextColor(Color.parseColor(theme.accent))
-            isSingleLine = false
+            setSingleLine(false)
         }
         val copyBubble = TextView(this).apply {
             text = "Copy"

@@ -471,7 +471,7 @@ class TsPsiMonitor(
                 if (hbIdx >= 0) {
                     warnHeartbeatCount++
                     warnLastHeartbeatMs = nowMs
-                    addWarnSnippet("[0x${pid.toString(16).uppercase()}] ♥ Heartbeat Message")
+                    addWarnSnippet("[0x0911] ♥ Heartbeat Message")
                     warnStreamBuf.delete(0, hbIdx + "Heartbeat Message".length)
                     bufStr = warnStreamBuf.toString()
                     shouldNotify = true
